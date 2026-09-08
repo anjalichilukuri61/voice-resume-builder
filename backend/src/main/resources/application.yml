@@ -15,7 +15,8 @@ server:
 
 groq:
   api:
-    key: ${GROQ_API_KEY:your_api_key_here}
+    key: ${GROQ_API_KEY}
+  
 
 
     whisper-url: https://api.groq.com/openai/v1/audio/transcriptions

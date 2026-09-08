@@ -8,7 +8,7 @@ import { SkeletonCard } from '../components/ui/SkeletonLoader';
 const VoiceStudio = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  
+
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentStep, setCurrentStep] = useState(null);
@@ -54,7 +54,7 @@ const VoiceStudio = () => {
     try {
       // 1. Request microphone permission
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
+
       // 2. Initialize MediaRecorder
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
@@ -96,16 +96,16 @@ const VoiceStudio = () => {
     try {
       // Create an audio blob from our chunks
       const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-      
+
       // We must use FormData to send files to Spring Boot
       const formData = new FormData();
       formData.append('audio', audioBlob, 'recording.webm');
 
       // Phase 6: Switch endpoint based on the orchestrator toggle
       const endpoint = useOrchestrator ? `/voice/orchestrate/${resumeId}` : `/voice/upload/${resumeId}`;
-      
+
       setCurrentStep('UPLOADED_PENDING_TRANSCRIPTION');
-      
+
       // Start polling for status
       if (useOrchestrator) {
         pollingIntervalRef.current = setInterval(async () => {
@@ -132,17 +132,17 @@ const VoiceStudio = () => {
         setTranscript(response.data.transcribedText);
       }
       toast.success("AI successfully extracted your details!");
-      
+
       const feedback = (useOrchestrator && response.data.session) ? response.data.session.aiFeedback : response.data.aiFeedback;
       if (feedback) {
         setAiFeedback(feedback);
-        
+
         // Use Browser Native Text-to-Speech
         const utterance = new SpeechSynthesisUtterance(feedback);
         // User requested default voice
         window.speechSynthesis.speak(utterance);
       }
-      
+
     } catch (error) {
       toast.error('Failed to process voice data.');
     } finally {
@@ -162,12 +162,12 @@ const VoiceStudio = () => {
           <h1 className="text-3xl font-bold text-gray-900">Voice Studio 🎙️</h1>
           <p className="text-gray-500 mt-1">Talk naturally about your experience, and AI will format it.</p>
         </div>
-        
+
         {/* Phase 6: Orchestrator Toggle */}
         <div className="flex items-center space-x-2 bg-indigo-50 px-4 py-2 rounded-lg border border-indigo-100">
           <Sparkles className="h-5 w-5 text-indigo-600" />
           <span className="text-sm font-medium text-indigo-900">AI Orchestrator</span>
-          <button 
+          <button
             onClick={() => setUseOrchestrator(!useOrchestrator)}
             className={`w-11 h-6 rounded-full transition-colors flex items-center ${useOrchestrator ? 'bg-indigo-600' : 'bg-gray-300'}`}
           >
@@ -177,7 +177,7 @@ const VoiceStudio = () => {
       </div>
 
       <div className="bg-white rounded-3xl p-12 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center">
-        
+
         {/* Pulsing Recording Animation */}
         <div className="relative">
           {isRecording && (
@@ -186,15 +186,14 @@ const VoiceStudio = () => {
               <div className="absolute inset-[-10px] border-4 border-red-200 rounded-full animate-pulse"></div>
             </>
           )}
-          
+
           <button
             onClick={isRecording ? stopRecording : startRecording}
             disabled={isProcessing}
-            className={`relative z-10 p-8 rounded-full shadow-lg transition-all transform hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 ${
-              isRecording 
-                ? 'bg-red-500 hover:bg-red-600 text-white' 
+            className={`relative z-10 p-8 rounded-full shadow-lg transition-all transform hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 ${isRecording
+                ? 'bg-red-500 hover:bg-red-600 text-white'
                 : 'bg-indigo-600 hover:bg-indigo-700 text-white'
-            }`}
+              }`}
           >
             {isRecording ? <Square className="h-12 w-12" /> : <Mic className="h-12 w-12" />}
           </button>
@@ -205,13 +204,13 @@ const VoiceStudio = () => {
             {isRecording ? 'Listening...' : isProcessing ? 'AI is processing...' : 'Tap to Record'}
           </h2>
           <p className="text-gray-500 mt-2 max-w-md mx-auto">
-            {isRecording 
-              ? 'Tell me about a recent project you built, or a job you had. When you are done, tap the stop button.' 
+            {isRecording
+              ? 'Tell me about a recent project you built, or a job you had. When you are done, tap the stop button.'
               : 'Our AI agents will transcribe, extract, and optimize your resume in one step.'}
           </p>
-          
+
           {!isRecording && !isProcessing && transcript === null && (
-            <button 
+            <button
               onClick={() => setTranscript("")}
               className="mt-6 text-indigo-600 hover:text-indigo-800 text-sm font-medium underline"
             >
@@ -221,6 +220,69 @@ const VoiceStudio = () => {
         </div>
       </div>
 
+      {/* Speaking Guide Section */}
+      {!isProcessing && transcript === null && (
+        <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mt-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <h2 className="text-xl font-bold text-gray-800 mb-2 flex items-center">
+            <Sparkles className="h-6 w-6 text-indigo-500 mr-2" />
+            What should I say?
+          </h2>
+          <p className="text-gray-500 mb-6 text-sm">
+            Please mention the details exactly as they appear in the resume forms:
+          </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <div className="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 shadow-sm">
+                <h3 className="font-bold text-indigo-900 mb-2 flex items-center">
+                  <span className="text-lg mr-2">👤</span> Personal Details
+                </h3>
+                <ul className="text-sm text-indigo-800 list-disc list-inside space-y-1.5 ml-1">
+                  <li>Full Name, Email, Phone</li>
+                  <li>LinkedIn URL, GitHub URL, Portfolio URL</li>
+                  <li>Address / Location</li>
+                </ul>
+              </div>
+              
+              <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-100 shadow-sm">
+                <h3 className="font-bold text-emerald-900 mb-2 flex items-center">
+                  <span className="text-lg mr-2">💼</span> Experiences
+                </h3>
+                <ul className="text-sm text-emerald-800 list-disc list-inside space-y-1.5 ml-1">
+                  <li>Job Title, Company Name, Location</li>
+                  <li>Start Date & End Date</li>
+                  <li>Responsibilities</li>
+                </ul>
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100 shadow-sm">
+                <h3 className="font-bold text-amber-900 mb-2 flex items-center">
+                  <span className="text-lg mr-2">🎓</span> Education
+                </h3>
+                <ul className="text-sm text-amber-800 list-disc list-inside space-y-1.5 ml-1">
+                  <li>Degree & Institution</li>
+                  <li>Start Date & End Date</li>
+                  <li>Location, Grade / CGPA & Description</li>
+                </ul>
+              </div>
+              
+              <div className="bg-blue-50 p-5 rounded-2xl border border-blue-100 shadow-sm">
+                <h3 className="font-bold text-blue-900 mb-2 flex items-center">
+                  <span className="text-lg mr-2">🚀</span> Skills & Projects
+                </h3>
+                <ul className="text-sm text-blue-800 list-disc list-inside space-y-1.5 ml-1">
+                  <li>Skills & Certifications</li>
+                  <li>Project Name, Role, Project URL</li>
+                  <li>Dates, Technologies & Description</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Phase 6: Skeleton Loading Animation & AI Steps */}
       {isProcessing && (
         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -228,7 +290,7 @@ const VoiceStudio = () => {
             <Loader2 className="h-5 w-5 animate-spin mr-2 text-indigo-600" />
             {useOrchestrator ? 'AI Orchestrator is processing...' : 'Processing audio...'}
           </h3>
-          
+
           {useOrchestrator ? (
             <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
               <div className="space-y-4">
@@ -236,7 +298,7 @@ const VoiceStudio = () => {
                   const currentStepIndex = processingSteps.findIndex(s => s.id === currentStep);
                   const isCompleted = index < currentStepIndex || currentStep === 'COMPLETED';
                   const isCurrent = step.id === currentStep;
-                  
+
                   return (
                     <div key={step.id} className="flex items-center space-x-3">
                       <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
@@ -248,11 +310,10 @@ const VoiceStudio = () => {
                           <div className="w-2 h-2 rounded-full bg-gray-200"></div>
                         )}
                       </div>
-                      <span className={`text-sm font-medium ${
-                        isCompleted ? 'text-gray-900' :
-                        isCurrent ? 'text-indigo-600 font-bold' :
-                        'text-gray-400'
-                      }`}>
+                      <span className={`text-sm font-medium ${isCompleted ? 'text-gray-900' :
+                          isCurrent ? 'text-indigo-600 font-bold' :
+                            'text-gray-400'
+                        }`}>
                         {step.label}
                       </span>
                     </div>
@@ -269,7 +330,7 @@ const VoiceStudio = () => {
       {/* Transcript Results - Editable AI Response */}
       {transcript !== null && !isProcessing && (
         <div className="space-y-6">
-          
+
           {/* AI Voice Feedback Bubble */}
           {aiFeedback && (
             <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 relative animate-in fade-in slide-in-from-left-4">
@@ -286,9 +347,9 @@ const VoiceStudio = () => {
               <CheckCircle2 className="h-6 w-6" />
               <h3>Success! Here is what AI generated:</h3>
             </div>
-            
+
             {/* Phase 6: Editable AI response */}
-            <textarea 
+            <textarea
               className="w-full text-emerald-900 bg-white p-4 rounded-xl border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[120px]"
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
@@ -296,14 +357,14 @@ const VoiceStudio = () => {
             <p className="text-xs text-emerald-600 mt-2">You can edit the raw transcript above before saving.</p>
 
             <div className="mt-6 flex justify-end space-x-4">
-              <button 
+              <button
                 onClick={async () => {
                   const saveToast = toast.loading("Updating AI extraction with your edits...");
                   try {
                     const response = await api.post(`/voice/orchestrate/text/${resumeId}`, {
                       transcript: transcript
                     });
-                    
+
                     if (response.data.aiFeedback) {
                       setAiFeedback(response.data.aiFeedback);
                       const utterance = new SpeechSynthesisUtterance(response.data.aiFeedback);
@@ -311,7 +372,7 @@ const VoiceStudio = () => {
                     } else {
                       setAiFeedback(null);
                     }
-                    
+
                     toast.success("Resume updated with new transcript!", { id: saveToast });
                   } catch (error) {
                     toast.error("Failed to process updated transcript.", { id: saveToast });
@@ -321,7 +382,7 @@ const VoiceStudio = () => {
               >
                 Save Transcript
               </button>
-              <button 
+              <button
                 onClick={() => navigate(`/builder/${resumeId}`)}
                 className="bg-emerald-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-emerald-700 shadow-sm shadow-emerald-200"
               >
