@@ -62,7 +62,9 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         List<String> originPatterns = new ArrayList<>(List.of(
             "http://localhost:*",
-            "http://127.0.0.1:*"
+            "http://127.0.0.1:*",
+            "https://voice-resume-builder.vercel.app",
+            "https://voice-resume-builder-*.vercel.app"
         ));
         if (allowedOriginsProp != null && !allowedOriginsProp.isBlank()) {
             for (String origin : allowedOriginsProp.split(",")) {
