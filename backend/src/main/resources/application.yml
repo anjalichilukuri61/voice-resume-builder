@@ -15,7 +15,7 @@ server:
 
 app:
   cors:
-    allowed-origins: ${FRONTEND_URL:}
+    allowed-origins: ${FRONTEND_URL:https://voice-resume-builder.vercel.app}
 
 jwt:
   secret: ${JWT_SECRET:ThisIsAVerySecretKeyForVoiceResumeAppItMustBeAtLeast256BitsLongToWorkWithHS256Algorithm}
